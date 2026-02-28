@@ -1,0 +1,176 @@
+week 1
+
+launch instance (ec2 instance)
+network settings edit (ssh myip)
+ppk file
+launch
+open putty(putty connection)
+ubuntu@<Public-IP>
+Connection → SSH → Auth → Credentials
+put your ppk
+whoami
+then another .pem
+cloud terminal(connection using cloud shell)
+chmod 400 keyname.pem
+ssh -i "keyname.pem" ubuntu@ec2-3-110-xxx-xxx.compute-1.amazonaws.com
+another ec2 instance(windows password checker)
+windows 
+rdp,.pem
+launch->connect->rdp->getpassword->upload.pem->decrpt
+window+r->mstsc->public ip address->connect
+administrator->password->enter
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WEEK 2
+
+attaching ebs volume and ecs
+create volume->create ec2 instance->attach ec2 to the volume->connect
+lsblk -f
+Scaling EC2 Instance (Increase CPU & RAM)
+stop instance->actions->instance setting change instance type->apply
+->restart instance
+Permanently Mount an EBS Volume in Linux
+lsblk
+/dev/nvme1n1
+sudo fdisk /dev/nvme1n1
+n
+p
+Enter
+Enter
+Enter
+w
+sudo partprobe
+lsblk
+sudo mkfs.ext4 /dev/xvdd1
+sudo mkdir /mnt/data
+sudo mount /dev/xvdd1 /mnt/data
+sudo blkid /dev/xvdd1
+sudo nano /etc/fstab
+UUID=xxxx-xxxx  /mnt/data  ext4  defaults,nofail  0  0
+sudo mount -a
+sudo reboot
+df -h
+Create Snapshot & Copy to Another Region
+create snapshot using volume
+create a copied snapshot to other region
+create volume in another region based on copied snapshot
+create ec2 instance -> attach volume 
+connect lsblk
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+WEEK 3
+
+create 2 ec2 instances with diff subnet regions
+add security group (NFS allow anywhere) -> launch
+create EFS file system -> delete all security grps -> create
+open efs->attach->copy mount helper
+connect in both the ec2 instances run these commands
+sudo su
+mkdir efs
+yum install -y amazon-efs-utils
+ls
+also run copied mount helper
+now in connect EFS1
+cd efs
+touch f5
+ls(f5 appears)
+now in connect EFS2
+cd efs
+ls(fs appears)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+week 4
+
+normal s3 creation
+create a s3 bucket->block public access->ack->create
+bucket->permisions->access control list->public access->read->save
+objects->upload->permisions->acl->public access->url->incognito browser
+versioning
+show versions for versioning
+replication
+create other bucket in diff region
+source buc->managment->rep rules->apply all objs->des choose->save
+static hosting
+Go to Properties->Static Website Hosting->Edit->Enable
+Index document → index.html
+Error document → error.html
+Save
+objects->upload->permisions->acl->public access->url->incognito browser
+access through browers
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+week 5
+
+create vpc(10.0.0.0/16)->vpc only
+create public subnet->10.0.1.0/24->see regions
+select public subnet->edit subnet settings->auto assign enable
+create private subnet->10.0.2.0/24
+create internet gateway->attach to vpc
+create route table public->edit subnet association->pub
+edit routes->des:0.0.0.0/0->add internet gateway
+create route table for private->edit subnet associations->pri
+create public ec2 instance by selecting public subnet 
+create private ec2 instance by selecting private subnet
+add security rules ssh->myip
+copy ssh code from both instances using connect
+go to the .pem file path in cmd 
+run that for both pub and pri instances
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+week 6
+VPC USING BASTION SERVER
+1.	VPC with Bastion Server 
+VPC & Subnet Design
+VPC CIDR: 10.0.0.0/16
+Public Subnet (Bastion Server): 10.0.1.0/24
+Private Subnet (Database Server): 10.0.2.0/24
+2.	 Security Group Configuration (VERY IMPORTANT)
+Bastion Server Security Group (Public Subnet)
+Allows SSH (22) from:        My IP (Database Administrator)
+    Database Server Security Group (Private Subnet)
+Allows MySQL / Aurora (3306) from:   custom 		10.0.1.0/24 (Public subnet / Bastion subnet)
+Allows SSH (22) from:                           custom    	 Private IP of Bastion Server
+Does NOT allow public access
+3.	Security Outcome
+Database server is NOT publicly accessible
+Only Bastion server can connect to DB server using SSH
+External users cannot access DB directly
+4.	EC2 Instance Creation
+Bastion Server
+Subnet: Public Subnet (10.0.1.0/24)
+Key pair: bastion.pem 
+Operating System: Ubuntu
+Database Server
+Subnet: Private Subnet (10.0.2.0/24)
+Key pair: dbserver.pem
+Operating System: Ubuntu
+5.	Copy DB Server Key to Bastion Server
+Database server is in private subnet
+Direct SSH from local system is NOT possible
+DB server key must be copied to Bastion server
+Command (PowerShell):
+scp -i bastion.pem dbserver.pem ubuntu@<BASTION_PUBLIC_IP>:/home/ubuntu/
+File is copied securely using SCP
+dbserver.pem will now be available inside Bastion server
+6.	Connect to Bastion Server
+SSH Command:
+ssh -i bastion.pem ubuntu@<BASTION_PUBLIC_IP>
+Verify key files:
+ls
+Output:
+bastion.pem
+dbserver.pem
+7.	Connect from Bastion to Database Server
+SSH from Bastion:
+ssh -i dbserver.pem ubuntu@10.0.2.x
+Connection to DB server is successful
+Database administrator can now:
+Update database configurations
+Install required packages-------problem occurs
+Restart MySQL service
+
+
+
+
+
+
+
+
+
+
+
